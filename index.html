@@ -182,6 +182,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
     <button class="tab active" data-p="overview">Overview</button>
     <button class="tab" data-p="courses">Courses</button>
     <button class="tab" data-p="deadlines">Deadlines</button>
+    <button class="tab" data-p="prep">Exam prep</button>
     <button class="tab" data-p="readings">Readings</button>
     <button class="tab" data-p="attendance">Attendance</button>
     <button class="tab" data-p="study">Study blocks</button>
@@ -252,6 +253,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
       <h2>Attendance tracker</h2>
       <p class="section-hint">Your syllabi auto-fail you for missing too many classes (most: 20% / ~6 classes → grade F). Log each class you miss (or attend) so you never cross the line. Set each course's miss limit with the ✎. Saved &amp; synced.</p>
       <div id="attWrap"></div>
+    </div>
+  </section>
+
+  <!-- PREP -->
+  <section class="page" id="p-prep">
+    <div class="card">
+      <h2>Exam prep plan <span class="cnt">27 Nov – 18 Dec</span></h2>
+      <p class="section-hint">Day-by-day plan: 3 transfer exams (8–10 Dec), Macro final (11 Dec), then History (18 Dec). Tick blocks as you finish them. Past days fade out. <b>Open items:</b> subject order of the transfer exams, Math final (7 or 11 Dec), Russian date/format, Macro final time.</p>
+      <div id="prepWrap"></div>
     </div>
   </section>
 
@@ -330,6 +340,12 @@ const COURSES = {
   RUS_A: {name:"Russian Language I (Advanced)", color:"#16a34a", instr:"Smotrina K.", email:"", office:"", oh:"",
     note:"Self-study / no fixed class in this timetable. Weekly assignments on Canvas (this week due Sep 26 17:00) + final exam in-class at end of term.",
     sched:[], credits:"", pending:true, grading:[]},
+  TRANS: {name:"Transfer exams (Phil · B.Comm · Crit.Thinking)", color:"#7c3aed", instr:"", email:"", office:"", oh:"",
+    note:"1-credit top-up exams for transfer credits from Kozminski: Dec 8 13:20 (ауд. 442), Dec 9 13:50 (ауд. 417), Dec 10 10:20 (ауд. 416а). Offline, written. Pass = 50%+. Subject order per day TBA.",
+    sched:[], credits:"3 × 1 ECTS", pending:true, grading:[]},
+  PHIL: {name:"Philosophy (transfer)", color:"#9333ea", instr:"", email:"", office:"", oh:"", note:"Transfer exam: essay on one philosopher. Prep 5: Plato/Aristotle, Descartes, Kant, Nietzsche, Marx (+Abay).", sched:[], credits:"", pending:true, grading:[]},
+  BCOM: {name:"Business Communication (transfer)", color:"#0ea5e9", instr:"", email:"", office:"", oh:"", note:"Transfer exam: PR case → written solution. Use the 6-criteria case-analysis framework.", sched:[], credits:"", pending:true, grading:[]},
+  CRIT: {name:"Critical Thinking (transfer)", color:"#f59e0b", instr:"", email:"", office:"", oh:"", note:"Transfer exam: format not yet received. Per syllabus: arguments, logic, fallacies, statistics, sources.", sched:[], credits:"", pending:true, grading:[]},
   LEARN: {name:"Learning How to Learn", color:"#db2777", instr:"Toktabayeva A.", email:"", office:"", oh:"",
     note:"Self-study / no fixed class. Pass/Fail (зачёт) — async on Canvas: watch videos + pass all tests ≥50% by Dec 4, 18:00. Required to graduate.",
     sched:[], credits:"", pending:true, grading:[]}
@@ -340,16 +356,16 @@ const DEADLINES = [
   {id:"MATH-M1", c:"MATH", n:"Midterm 1", wt:25, d:"2026-10-02", note:"CONFIRMED · next-week Friday"},
   {id:"MATH-A1", c:"MATH", n:"Assignment 1", wt:2.5, d:"2026-10-30", warn:true, note:"Week 9 (assignments 5% split w9+w14)"},
   {id:"MATH-M2", c:"MATH", n:"Midterm 2", wt:30, d:"2026-11-06", warn:true, note:"Week 10"},
-  {id:"MATH-A2", c:"MATH", n:"Assignment 2", wt:2.5, d:"2026-12-04", warn:true, note:"Week 14"},
-  {id:"MATH-M3", c:"MATH", n:"Midterm 3 (final)", wt:40, d:"2026-12-11", warn:true, note:"Week 15"},
+  {id:"MATH-A2", c:"MATH", n:"Assignment 2 (group presentation, group 10)", wt:2.5, d:"2026-12-04", warn:true, note:"Group 10 presents Dec 4 or Dec 11 — confirm"},
+  {id:"MATH-M3", c:"MATH", n:"Midterm 3 (final)", wt:40, d:"2026-12-07", warn:true, note:"Week 15 — Dec 7 OR Dec 11, unconfirmed. Tutor Dec 4, 5, (6)"},
   // History
   {id:"HIST-E1", c:"HIST", n:"Exam 1 (in-class)", wt:30, d:"2026-10-06", warn:true, note:"~2 weeks out (approx) — confirm exact day"},
   {id:"HIST-E2", c:"HIST", n:"Exam 2 (in-class)", wt:35, d:"2026-11-03", warn:true, note:"Week 10"},
-  {id:"HIST-E3", c:"HIST", n:"Exam 3 (in-class, final)", wt:35, d:"2026-12-08", warn:true, note:"Week 15"},
+  {id:"HIST-E3", c:"HIST", n:"Exam 3 (in-class, final)", wt:35, d:"2026-12-18", note:"CONFIRMED · week 16"},
   // Macroeconomics
   {id:"MACRO-QZ", c:"MACRO", n:"Quiz (in-class)", wt:5, d:"2026-10-02", note:"CONFIRMED Friday · review Mon Sep 28 · part of 20% quizzes"},
   {id:"MACRO-MID", c:"MACRO", n:"Midterm", wt:30, d:"2026-10-16", warn:true, note:"likely Oct 16 · review Oct 12 · may shift a week"},
-  {id:"MACRO-FIN", c:"MACRO", n:"Final exam (proctored)", wt:40, d:"2026-12-15", warn:true, note:"TBA · exam session (Canvas)"},
+  {id:"MACRO-FIN", c:"MACRO", n:"Final exam (proctored)", wt:40, d:"2026-12-11", note:"CONFIRMED date · time TBA"},
   // A Step to Graduate (confirmed dates)
   {id:"STEP-1", c:"STEP", n:"Assignment 1: LinkedIn profile", wt:0, d:"2026-10-11", note:"CONFIRMED · due 23:59"},
   {id:"STEP-2", c:"STEP", n:"Assignment 2: CV", wt:0, d:"2026-11-01", note:"CONFIRMED · due 23:59"},
@@ -361,11 +377,15 @@ const DEADLINES = [
   {id:"DATA-A3", c:"DATA", n:"Assignment 3", wt:5, d:"2026-10-31", warn:true, note:"Week 9 · online recorded · date in Canvas"},
   {id:"DATA-A4", c:"DATA", n:"Assignment 4", wt:5, d:"2026-11-14", warn:true, note:"Week 11 · online recorded · date in Canvas"},
   {id:"DATA-M2", c:"DATA", n:"Midterm 2 (offline)", wt:20, d:"2026-11-14", warn:true, note:"Week 11 · proctored on campus · date in Canvas"},
-  {id:"DATA-A5", c:"DATA", n:"Assignment 5", wt:5, d:"2026-12-05", warn:true, note:"Week 14 · online recorded · date in Canvas"},
-  {id:"DATA-FIN", c:"DATA", n:"Final exam (offline)", wt:35, d:"2026-12-12", warn:true, note:"Week 15 · proctored on campus · date in Canvas"},
+  {id:"DATA-A5", c:"DATA", n:"Assignment 5", wt:5, d:"2026-12-05", note:"CONFIRMED · max 1 h"},
+  {id:"DATA-FIN", c:"DATA", n:"Final (project)", wt:35, d:"2026-12-12", note:"CONFIRMED date"},
   // Russian (Advanced) — async
   {id:"RUSA-WK", c:"RUS_A", n:"Weekly assignment (this week)", wt:0, d:"2026-09-26", note:"due 17:00 · weekly on Canvas — check each week"},
   {id:"RUSA-FIN", c:"RUS_A", n:"Final exam (in-class)", wt:0, d:"2026-12-15", warn:true, note:"end of term · date TBA"},
+  // Transfer-credit exams (offline, written, pass = 50%)
+  {id:"TR-1", c:"TRANS", n:"Transfer exam #1 · 13:20 · ауд. 442 (subject TBA)", wt:0, d:"2026-12-08", note:"CONFIRMED · written offline"},
+  {id:"TR-2", c:"TRANS", n:"Transfer exam #2 · 13:50 · ауд. 417 (subject TBA)", wt:0, d:"2026-12-09", note:"CONFIRMED · written offline"},
+  {id:"TR-3", c:"TRANS", n:"Transfer exam #3 · 10:20 · ауд. 416а (subject TBA)", wt:0, d:"2026-12-10", note:"CONFIRMED · written offline"},
   // Learning How to Learn — pass/fail
   {id:"LEARN-PASS", c:"LEARN", n:"Learning How to Learn — all tests ≥50% (Pass)", wt:0, d:"2026-12-04", note:"by 18:00 · зачёт/незачёт (no grade)"}
 ];
@@ -398,6 +418,30 @@ const STUDY_DEFAULT = [
   {id:"sb5", day:"Saturday",  time:"13:00–15:00", what:"Math problem sets / catch-up on the week"}
 ];
 
+const PREP = [
+ {d:"2026-11-27", fx:"Macro 15:15 · Math 16:40", it:[["12:00–13:00","LEARN","Learning How to Learn: пройти ВСЕ тесты (дедлайн 4 дек 18:00)"],["19:00–21:00","PHIL","Философия 1: карта курса, античность"]]},
+ {d:"2026-11-28", fx:"Китайский 14:00 · Спикинг 17:00 · Кино 19:00", it:[["12:00–13:30","BCOM","Бизнес-ком 1: каркас анализа кейса + 6 критериев оценки"]]},
+ {d:"2026-11-29", fx:"Свободный день", it:[["11:30–14:00","PHIL","Философия 2: Платон, Аристотель, стоики"],["15:00–17:30","CRIT","Крит. мышление 1: аргументы, законы логики"],["19:30–21:00","BCOM","Бизнес-ком 2: кризисные коммуникации и PR-кейсы"]]},
+ {d:"2026-11-30", fx:"Macro 15:15 · Math 16:40", it:[["12:00–14:30","PHIL","Философия 3: Декарт, Кант, Гегель"],["18:30–20:30","CRIT","Крит. мышление 2: fallacies + практика"]]},
+ {d:"2026-12-01", fx:"Китайский 15:00 · History 16:40 · EPAM 18:00", it:[["11:30–13:30","BCOM","Бизнес-ком 3: полный кейс за 60 мин + самопроверка по критериям"]]},
+ {d:"2026-12-02", fx:"Китайский (отработка) 14:00 · A Step to Graduate 16:40", it:[["11:30–13:30","PHIL","Философия 4: Маркс, этика (Singer), Ницше, Абай"],["18:30–20:30","CRIT","Крит. мышление 3: статистика, источники, псевдонаука, решение проблем"]]},
+ {d:"2026-12-03", fx:"Китайский 13:45 · History 16:40", it:[["11:30–13:30","PHIL","Пробное эссе на философа за 45 мин"],["18:30–20:00","DATA","Data Analysis: подготовка к Assignment 5"]]},
+ {d:"2026-12-04", fx:"Репетитор Math 12:00–13:00 · Macro 15:15 · Math 16:40", it:[["до 18:00","LEARN","ПРОВЕРИТЬ: Learning How to Learn закрыт"],["18:30–19:30","DATA","Assignment 5: добивка"]]},
+ {d:"2026-12-05", fx:"Assignment Data Analysis (до 1 ч) · Репетитор Math 13:00–14:00/15:00", it:[["16:00–18:00","CRIT","Крит. мышление: пробный тест на время"]]},
+ {d:"2026-12-06", fx:"Свободный день · репетитор Math по желанию", it:[["11:30–13:30","PHIL","Пробное эссе + слабые места"],["14:30–16:30","BCOM","Пробный PR-кейс на время"],["17:30–19:00","MATH","Math: последний повтор после репетитора"]]},
+ {d:"2026-12-07", fx:"Macro 15:15 · Math 16:40 (возможно Math final)", it:[["11:00–12:30","TRANS","Шпаргалки: по 1 листу на каждый из 3 переносных предметов"],["18:30–20:30","MACRO","Macro 1 (если Math final сегодня — перенести на 8 дек)"],["до 00:30","TRANS","Лечь спать пораньше"]]},
+ {d:"2026-12-08", fx:"Китайский 15:00 (перенести) · History 16:40 · EPAM 18:00", ex:"13:20 · ауд. 442 · ЭКЗАМЕН (переносной)", it:[["10:30–12:00","TRANS","Подъём 10:00. Быстрый просмотр шпаргалок"],["20:30–22:00","MACRO","Macro 2"]]},
+ {d:"2026-12-09", fx:"A Step to Graduate 16:40", ex:"13:50 · ауд. 417 · ЭКЗАМЕН (переносной)", it:[["10:30–12:00","TRANS","Шпаргалки"],["19:00–21:00","MACRO","Macro 3"]]},
+ {d:"2026-12-10", fx:"Китайский 13:45 · History 16:40", ex:"10:20 · ауд. 416а · ЭКЗАМЕН (переносной)", it:[["9:15–10:00","TRANS","Подъём 8:30–9:00. Шпаргалки"],["12:30–14:30","MACRO","Macro 4"],["19:00–21:00","MACRO","Macro 5 (если Math final 11 дек — часть вечера на Math)"]]},
+ {d:"2026-12-11", fx:"Math 16:40", ex:"MACRO FINAL (время уточнить)", it:[["10:30–13:00","MACRO","Последний просмотр Macro, если финал после обеда"]]},
+ {d:"2026-12-12", fx:"", ex:"DATA ANALYSIS FINAL (проект)", it:[["по ситуации","DATA","Время на проект выделяешь сама"]]},
+ {d:"2026-12-13", fx:"Свободный день", it:[["12:00–15:00","HIST","History 1: обзор тем"]]},
+ {d:"2026-12-14", fx:"Macro 15:15 · Math 16:40", it:[["12:00–14:30","HIST","History 2"],["18:30–20:30","HIST","History 3"]]},
+ {d:"2026-12-15", fx:"Китайский 15:00 · EPAM 18:00", it:[["11:30–14:00","HIST","History 4"]]},
+ {d:"2026-12-16", fx:"Свободный день", it:[["12:00–14:30","HIST","History 5"],["18:30–20:30","HIST","History: пробные вопросы"]]},
+ {d:"2026-12-17", fx:"Китайский 13:45", it:[["11:30–13:30","HIST","History: последний просмотр"]]},
+ {d:"2026-12-18", fx:"", ex:"HISTORY FINAL", it:[]}
+];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const DAY3={Sun:"Sunday",Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday"};
 const GRADE_SCALE = [[95,"A"],[90,"A-"],[85,"B+"],[80,"B"],[75,"B-"],[70,"C+"],[65,"C"],[60,"C-"],[55,"D+"],[50,"D"],[0,"F"]];
@@ -544,6 +588,17 @@ function renderCourses(){
       ${c.note?`<div class="meta"><span class="ic">📝</span><span>${esc(c.note)}</span></div>`:""}
       ${gr}</div></div>`;}).join("");
 }
+function togglePrep(id,val){id=String(id);if(val)state.checks[id]=true;else delete state.checks[id];pushKey("checks/"+id,val?true:false);renderPrep();}
+function renderPrep(){
+  const CO=getCourses();const el=document.getElementById("prepWrap");if(!el)return;
+  el.innerHTML=PREP.map(day=>{
+    const du=daysUntil(day.d);const past=du<0;const isToday=du===0;
+    const items=day.it.map((x,i)=>{const id="PREP-"+day.d+"-"+i;const done=!!state.checks[id];const col=CO[x[1]]?CO[x[1]].color:"#888";
+      return `<div class="sb" style="${done?'opacity:.5;':''}"><input type="checkbox" class="chk" ${done?'checked':''} onchange="togglePrep('${id}',this.checked)"><div class="when">${esc(x[0])}</div><div class="what"><span class="dot" style="background:${col};display:inline-block;margin-right:6px"></span>${esc(x[2])}</div></div>`;}).join("");
+    return `<div style="margin:16px 0 4px;${past?'opacity:.45;':''}"><div style="font-weight:800;font-size:15px">${fmtDate(day.d)}${isToday?' <span class="soon">· today</span>':(du>0&&du<=3?` <span class="soon">· in ${du}d</span>`:'')}</div>
+      ${day.ex?`<div style="font-weight:800;color:#c81e40;font-size:14px;margin:2px 0">${esc(day.ex)}</div>`:''}
+      ${day.fx?`<div class="mini">📌 ${esc(day.fx)}</div>`:''}</div><div style="${past?'opacity:.45;':''}">${items}</div>`;}).join("");
+}
 function renderStudy(){
   const blocks=STUDY_DEFAULT.filter(b=>!state.blocksDel[b.id]).concat(state.custom.blocks||[]);
   blocks.sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day));
@@ -676,7 +731,7 @@ function toggleTheme(){const r=document.documentElement;const cur=r.getAttribute
   if(next)r.setAttribute("data-theme",next);else r.removeAttribute("data-theme");try{localStorage.setItem("dash_theme",next)}catch(e){}}
 (function(){try{const t=localStorage.getItem("dash_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 
-function renderAll(){renderProgress();renderToday();renderTimetable();renderCourses();renderDeadlines();renderNextUp();renderReadings();renderAttendance();renderStudy();renderCalc();}
+function renderAll(){renderProgress();renderToday();renderTimetable();renderCourses();renderDeadlines();renderNextUp();renderReadings();renderAttendance();renderStudy();renderPrep();renderCalc();}
 renderAll();
 initFirebase();
 </script>
